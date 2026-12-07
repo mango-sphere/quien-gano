@@ -18,8 +18,8 @@ npm run dev
 Abre <http://localhost:3000>. Los datos ya vienen en el repo, así que no hace falta correr el scraper
 para ver la página.
 
-La versión del proyecto está en `version` de `package.json`: súbela antes de publicar un cambio
-visible y anota qué cambió en el [CHANGELOG.md](../CHANGELOG.md) de la raíz.
+La versión del proyecto está en `version` de `package.json` y se muestra en el pie de página:
+súbela antes de publicar un cambio visible y anota qué cambió en el [CHANGELOG.md](../CHANGELOG.md) de la raíz.
 
 | Comando | Qué hace |
 |---|---|

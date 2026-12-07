@@ -8,6 +8,8 @@ con su partido (por logo), su foto y su porcentaje.
 
 Busca tu región, provincia o distrito y ve de un vistazo quién ganó, qué partidos lideran y
 quiénes pasan a segunda vuelta (en gobiernos regionales, si nadie llega al 30 % de los votos válidos).
+En esas regiones ya están los resultados de la segunda vuelta: quién va adelante y con qué % de
+actas contabilizadas, hasta que la ONPE termine de contar.
 
 Cada región, provincia y distrito tiene su propia página. Se comparte con un toque (WhatsApp o el
 menú del celular) y el enlace muestra en la vista previa al ganador, con su foto y el logo del partido.
@@ -49,6 +51,7 @@ Para actualizar los datos desde la ONPE y el JNE:
 cd scraper
 uv run playwright install chromium
 uv run src/main.py
+uv run src/main_2da_vuelta.py   # segunda vuelta regional; se puede repetir mientras la ONPE cuenta
 cd ../frontend
 npm run sincronizar-datos
 ```

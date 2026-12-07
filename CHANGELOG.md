@@ -4,6 +4,27 @@ Los cambios importantes de cada versión de la página. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen
 [versionado semántico](https://semver.org/lang/es/). La versión está en `frontend/package.json`.
 
+## 1.1.0 - 2026-12-07
+
+Resultados de la segunda elección regional (6 de diciembre) en las 15 regiones donde nadie llegó
+al 30 %.
+
+### Agregado
+
+- Scraper de la segunda vuelta (`uv run src/main_2da_vuelta.py`): ranking de gobernador y % de actas
+  contabilizadas de cada región. Los nombres y fotos se completan con los de la primera vuelta,
+  porque la ONPE no los trae.
+- En esas regiones la tarjeta muestra a los dos finalistas con su porcentaje en segunda vuelta y el
+  % de actas contabilizadas. Quien va primero lleva el sello «Va adelante», que pasa a «Ganador»
+  cuando la ONPE contabiliza todas las actas.
+- La versión de la página en el pie, con enlace a este registro de cambios.
+
+### Cambiado
+
+- La lista de regiones, el orden por porcentaje, «Quién lidera», el texto y la imagen al compartir
+  usan al primero de la segunda vuelta donde ya la hubo.
+- La fecha de los datos es la del último corte de la segunda vuelta.
+
 ## 1.0.0 - 2026-11-21
 
 Primera versión estable: resultados de gobiernos regionales, alcaldías provinciales y distritales,
