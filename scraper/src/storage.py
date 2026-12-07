@@ -8,18 +8,18 @@ from typing import Any
 import polars as pl
 
 import config
-from models import Distrito, Participante, Provincia, Ranking, Region, ReporteProceso
+from models import Distrito, Participante, Provincia, Ranking, Region, ReporteProceso, ReporteSegundaVuelta
 
 
-def ruta_salida(variante: str, extension: str = "json") -> Path:
+def ruta_salida(variante: str, extension: str = "json", vuelta: str = config.VUELTA) -> Path:
     """Ruta fija de una salida del proceso, p. ej. ``data/2026-erm/resumen-1ra-vuelta.csv``.
 
     Se sobrescribe en cada corrida; la fecha de descarga queda en ``generado_en`` del JSON.
     """
-    return config.PROCESO_DIR / f"{variante}-{config.VUELTA}.{extension}"
+    return config.PROCESO_DIR / f"{variante}-{vuelta}.{extension}"
 
 
-def guardar_json(reporte: ReporteProceso, destino: Path) -> None:
+def guardar_json(reporte: ReporteProceso | ReporteSegundaVuelta, destino: Path) -> None:
     """Escribe el reporte como JSON legible (UTF-8, sin escapar tildes)."""
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(asdict(reporte), ensure_ascii=False, indent=2), encoding="utf-8")

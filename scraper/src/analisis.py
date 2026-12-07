@@ -84,6 +84,18 @@ def aplanar(reporte: dict[str, Any]) -> pl.DataFrame:
     return pl.DataFrame(list(filas(reporte)), schema=ESQUEMA)
 
 
+def aplanar_segunda_vuelta(reporte: dict[str, Any]) -> pl.DataFrame:
+    """Tabla plana de la segunda vuelta: una fila por finalista de cada región."""
+    return pl.DataFrame(
+        [
+            fila
+            for region in reporte["regiones"]
+            for fila in _filas_ranking("gobernador", region["ubigeo"], region["gobernador"], region["nombre"])
+        ],
+        schema=ESQUEMA,
+    )
+
+
 def regenerar_csv() -> None:
     """Regenera los CSV a partir de los JSON ya guardados en disco."""
     for variante in VARIANTES:

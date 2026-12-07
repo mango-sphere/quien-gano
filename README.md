@@ -8,13 +8,15 @@ con su partido (por logo), su foto y su porcentaje.
 
 Busca tu región, provincia o distrito y ve de un vistazo quién ganó, qué partidos lideran y
 quiénes pasan a segunda vuelta (en gobiernos regionales, si nadie llega al 30 % de los votos válidos).
+En esas regiones ya están los resultados de la segunda vuelta: quién va adelante, con qué % de
+actas contabilizadas y cuánto sacó cada finalista en la primera vuelta, para comparar.
 
 Cada región, provincia y distrito tiene su propia página. Se comparte con un toque (WhatsApp o el
 menú del celular) y el enlace muestra en la vista previa al ganador, con su foto y el logo del partido.
 
 ![Portada: «¿Quién ganó?», buscador de lugares y quién lidera en las regiones](image/README/portada-2026-11.webp)
 
-![Tarjetas de resultados: buscador, filtros y ganadores o segunda vuelta con foto y logo del partido](image/README/tarjetas-2026-11.webp)
+![Tarjetas de resultados de la segunda vuelta: los finalistas en el orden de la primera vuelta, el sello «Va adelante» y el porcentaje de la primera vuelta para comparar](image/README/tarjetas-2026-12.webp)
 
 ## Cómo está armado
 
@@ -49,6 +51,7 @@ Para actualizar los datos desde la ONPE y el JNE:
 cd scraper
 uv run playwright install chromium
 uv run src/main.py
+uv run src/main_2da_vuelta.py   # segunda vuelta regional; se puede repetir mientras la ONPE cuenta
 cd ../frontend
 npm run sincronizar-datos
 ```

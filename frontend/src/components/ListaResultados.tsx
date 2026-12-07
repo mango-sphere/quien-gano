@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { lider } from "@/lib/reglas";
 import { pluralizar } from "@/lib/texto";
 import type { Fila, Lista } from "@/lib/vista";
 
@@ -12,7 +13,7 @@ import { ID_RESULTADOS } from "./Encabezado";
 import styles from "./PantallaResultados.module.css";
 import { RankingPartidos } from "./RankingPartidos";
 
-const pct = (f: Fila) => parseFloat(f.resultado.a.pct);
+const pct = (f: Fila) => parseFloat(lider(f.resultado).pct);
 
 const COMPARADORES: Record<Orden, (x: Fila, y: Fila) => number> = {
   az: (x, y) => x.lugar.localeCompare(y.lugar, "es"),
