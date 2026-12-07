@@ -213,10 +213,16 @@
   color: var(--ganador-texto);
 }
 
+/* En celular la columna no alcanza para foto y sello lado a lado: el sello baja, sin partirse. */
 .retratoConSello {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px 12px;
+}
+
+.derecha .retratoConSello {
+  justify-content: flex-end;
 }
 
 /* Sello de goma: borde doble, levemente girado, para que se note a primera vista quién va primero. */
@@ -230,6 +236,7 @@
   letter-spacing: 0.08em;
   line-height: 1.1;
   text-transform: uppercase;
+  white-space: nowrap;
   transform: rotate(-8deg);
 }
 
@@ -254,12 +261,17 @@
 .primeraVuelta {
   margin-top: 4px;
   padding: 4px 10px;
-  border-radius: 99px;
+  border-radius: 8px;
   background: var(--superficie-suave);
   color: var(--texto-2);
   font-family: var(--fuente-mono), monospace;
   font-size: 14px;
   font-weight: 700;
+}
+
+/* Si no cabe en una línea, se parte entre la etiqueta y el número, nunca dentro de ellos. */
+.primeraVuelta > span {
+  white-space: nowrap;
 }
 
 .nota {
