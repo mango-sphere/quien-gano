@@ -252,13 +252,14 @@
 }
 
 .primeraVuelta {
-  margin-top: 2px;
-  padding: 2px 8px;
+  margin-top: 4px;
+  padding: 4px 10px;
   border-radius: 99px;
   background: var(--superficie-suave);
-  color: var(--texto-3);
+  color: var(--texto-2);
   font-family: var(--fuente-mono), monospace;
-  font-size: 11px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .nota {
