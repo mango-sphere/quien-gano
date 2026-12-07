@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { lider } from "@/lib/reglas";
 import { pluralizar } from "@/lib/texto";
 import type { Candidato } from "@/lib/tipos";
 import type { Fila, Unidad } from "@/lib/vista";
@@ -19,12 +20,13 @@ type Liderazgo = { lider: Candidato; cantidad: number };
 const TONOS = ["#00386b", "#2f6fb8", "#7fa8d8", "#a9c4e6"];
 const TONO_OTROS = "#c9d2de";
 
-/** Cuántos lugares lidera cada partido: el que va primero, gane directo o vaya a segunda vuelta. */
+/** Cuántos lugares lidera cada partido: el que va primero, en la segunda vuelta si ya la hubo. */
 function contarLiderazgos(filas: Fila[]): Liderazgo[] {
   const porPartido = new Map<string, Liderazgo>();
   for (const { resultado } of filas) {
-    const actual = porPartido.get(resultado.a.party);
-    porPartido.set(resultado.a.party, { lider: resultado.a, cantidad: (actual?.cantidad ?? 0) + 1 });
+    const primero = lider(resultado);
+    const actual = porPartido.get(primero.party);
+    porPartido.set(primero.party, { lider: primero, cantidad: (actual?.cantidad ?? 0) + 1 });
   }
   return [...porPartido.values()].sort(
     (x, y) => y.cantidad - x.cantidad || x.lider.party.localeCompare(y.lider.party, "es"),

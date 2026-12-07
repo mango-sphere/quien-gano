@@ -15,6 +15,8 @@ ENDPOINT_DISTRITOS = "ubigeos/distritos"
 # Ranking de cualquier elección y nivel; a diferencia de los endpoints ``eleccion-*``,
 # trae el nombre y el DNI del candidato (y no incluye votos en blanco ni nulos).
 ENDPOINT_PARTICIPANTES = "resumen-general/participantes"
+# Avance del conteo de un ámbito: % de actas contabilizadas y fecha del corte.
+ENDPOINT_TOTALES = "resumen-general/totales"
 
 # --- Imágenes ---
 # Logos (ONPE, detrás del WAF): código de la organización con ceros a la izquierda, 94 -> 00000094.
@@ -65,6 +67,9 @@ PROCESO_DIR = OUTPUT_DIR / PROCESO_SLUG  # data/2026-erm/
 LOGOS_DIR = PROCESO_DIR / "logos"  # data/2026-erm/logos/
 FOTOS_DIR = PROCESO_DIR / "fotos"  # data/2026-erm/fotos/
 VUELTA = "1ra-vuelta"  # sufijo de los JSON: completo-1ra-vuelta.json
+# Segunda elección regional (SER2026): solo gobernador, en las regiones donde nadie llegó al 30 %.
+# La ONPE la publica como un proceso aparte, pero con el mismo id de elección regional.
+VUELTA_2 = "2da-vuelta"  # data/2026-erm/resultados-2da-vuelta.{json,csv}
 
 # Puestos que van al resumen por cada cargo.
 TOP_RESUMEN = {"gobernador": 2, "alcalde_provincial": 1, "alcalde_distrital": 1}

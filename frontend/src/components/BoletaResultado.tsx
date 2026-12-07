@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, type MouseEvent } from "react";
 
-import type { Candidato } from "@/lib/tipos";
+import { finalistasEnOrden } from "@/lib/reglas";
+import type { Candidato, Resultado, SegundaVuelta } from "@/lib/tipos";
 import type { Fila } from "@/lib/vista";
 
 import styles from "./BoletaResultado.module.css";
@@ -34,6 +35,7 @@ export function BoletaResultado(props: Props) {
   };
 
   const Titulo = variante === "destacada" ? "h3" : "h4";
+  const estado = estadoDe(resultado, segundaVuelta);
 
   return (
     <article
@@ -53,17 +55,19 @@ export function BoletaResultado(props: Props) {
         </div>
       )}
       <div className={styles.contenido}>
-        <header className={`${styles.cabecera} ${segundaVuelta ? styles.cabeceraVuelta : styles.cabeceraGanador}`}>
+        <header className={`${styles.cabecera} ${estado === "ganador" ? styles.cabeceraGanador : styles.cabeceraVuelta}`}>
           <div className={styles.lugar}>
             {variante === "destacada" && <span className={styles.etiquetaCargo}>{props.etiqueta}</span>}
             <Titulo id={idTitulo} className={variante === "destacada" ? styles.lugarDestacado : styles.lugarFila}>
               {lugar}
             </Titulo>
           </div>
-          <EtiquetaEstado segundaVuelta={segundaVuelta} />
+          <EtiquetaEstado estado={estado} />
         </header>
 
-        {segundaVuelta && resultado.b ? (
+        {resultado.vuelta2 ? (
+          <ResultadoSegundaVuelta vuelta2={resultado.vuelta2} resultado={resultado} />
+        ) : segundaVuelta && resultado.b ? (
           <SegundaVuelta a={resultado.a} b={resultado.b} />
         ) : (
           <Ganador candidato={resultado.a} {...TAMANOS[variante]} />
@@ -80,10 +84,21 @@ export function BoletaResultado(props: Props) {
   );
 }
 
-function EtiquetaEstado({ segundaVuelta }: { segundaVuelta: boolean }) {
+type Estado = "ganador" | "segundaVuelta";
+
+/**
+ * Con resultados de segunda vuelta, el lugar sigue "en segunda vuelta" hasta que la ONPE contabiliza
+ * todas las actas: en las regiones parejas el primero todavía puede cambiar.
+ */
+function estadoDe(resultado: Resultado, segundaVuelta: boolean): Estado {
+  if (resultado.vuelta2) return resultado.vuelta2.completo ? "ganador" : "segundaVuelta";
+  return segundaVuelta ? "segundaVuelta" : "ganador";
+}
+
+function EtiquetaEstado({ estado }: { estado: Estado }) {
   return (
-    <span className={`${styles.estado} ${segundaVuelta ? styles.estadoVuelta : styles.estadoGanador}`}>
-      {segundaVuelta ? "Segunda vuelta" : "Ganador"}
+    <span className={`${styles.estado} ${estado === "ganador" ? styles.estadoGanador : styles.estadoVuelta}`}>
+      {estado === "ganador" ? "Ganador" : "Segunda vuelta"}
     </span>
   );
 }
@@ -117,14 +132,54 @@ function SegundaVuelta({ a, b }: { a: Candidato; b: Candidato }) {
   );
 }
 
-function Finalista({ candidato, lado }: { candidato: Candidato; lado: "izquierda" | "derecha" }) {
+const LADOS = ["izquierda", "derecha"] as const;
+
+/** Los finalistas en el orden de la primera vuelta; el sello va con quien va primero en la segunda. */
+function ResultadoSegundaVuelta({ vuelta2, resultado }: { vuelta2: SegundaVuelta; resultado: Resultado }) {
+  const sello = vuelta2.completo ? "Ganador" : "Va adelante";
   return (
-    <div className={`${styles.finalista} ${styles[lado]}`}>
-      <Retrato candidato={candidato} tamano={RETRATO_FINALISTA} />
+    <>
+      <div className={styles.dosColumnas}>
+        {finalistasEnOrden(resultado).map(({ candidato, pctPrimera, adelante }, i) => (
+          <Finalista
+            key={candidato.party}
+            candidato={candidato}
+            lado={LADOS[i]}
+            sello={adelante ? sello : undefined}
+            pctPrimera={pctPrimera}
+          />
+        ))}
+      </div>
+      <p className={styles.nota}>
+        {vuelta2.completo
+          ? "Resultado de la segunda vuelta, con todas las actas contabilizadas."
+          : `Segunda vuelta con el ${vuelta2.actas} % de actas contabilizadas.`}
+      </p>
+    </>
+  );
+}
+
+type PropsFinalista = {
+  candidato: Candidato;
+  lado: "izquierda" | "derecha";
+  /** Solo para quien va primero en la segunda vuelta: "Va adelante" o, con todo contado, "Ganador". */
+  sello?: string;
+  /** En la segunda vuelta, su porcentaje en la primera, como punto de comparación. */
+  pctPrimera?: string;
+};
+
+function Finalista({ candidato, lado, sello, pctPrimera }: PropsFinalista) {
+  return (
+    <div className={[styles.finalista, styles[lado], sello && styles.finalistaLider].filter(Boolean).join(" ")}>
+      <div className={styles.retratoConSello}>
+        <Retrato candidato={candidato} tamano={RETRATO_FINALISTA} />
+        {sello && <span className={styles.sello}>{sello}</span>}
+      </div>
       <span className={styles.pctFinalista}>{candidato.pct}%</span>
       <span className={styles.nombreFinalista}>{candidato.name}</span>
       {candidato.reason && <span className={styles.motivo}>{candidato.reason}</span>}
       <span className={styles.partidoFinalista}>{candidato.party}</span>
+      {pctPrimera && <span className={styles.primeraVuelta}>1.ª vuelta: {pctPrimera} %</span>}
     </div>
   );
 }

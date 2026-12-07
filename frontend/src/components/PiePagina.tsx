@@ -1,3 +1,5 @@
+import { version } from "../../package.json";
+
 import styles from "./PiePagina.module.css";
 
 const URL_REPOSITORIO = "https://github.com/mango-sphere/quien-gano";
@@ -31,6 +33,7 @@ export function PiePagina() {
             Nacional de Elecciones. Contamos las visitas con Cloudflare Web
             Analytics, sin cookies.
           </p>
+          <p className={styles.version}>Versión {version}</p>
         </div>
         <div className={styles.enlaces}>
           <a

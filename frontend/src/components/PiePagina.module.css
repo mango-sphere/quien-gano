@@ -47,6 +47,12 @@
   text-underline-offset: 3px;
 }
 
+.version {
+  color: var(--celeste);
+  font-family: var(--fuente-mono), monospace;
+  font-size: 12px;
+}
+
 .enlaces {
   display: flex;
   flex-wrap: wrap;

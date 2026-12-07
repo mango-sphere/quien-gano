@@ -1,6 +1,7 @@
 /**
- * Convierte la salida del scraper (`data/2026-erm/resumen-1ra-vuelta.json`) al
- * contrato de datos del handoff y copia los logos y fotos que se usan a `public/`.
+ * Convierte la salida del scraper (`data/2026-erm/resumen-1ra-vuelta.json` y, si ya existe,
+ * `resultados-2da-vuelta.json`) al contrato de datos del handoff y copia los logos y fotos que
+ * se usan a `public/`.
  *
  * Las fotos se publican con un hash del DNI como nombre, para no exponer el DNI en la URL.
  *
@@ -11,7 +12,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { Candidato, Meta, Resultado, Resultados } from "../src/lib/tipos.ts";
+import type { Candidato, Meta, Resultado, Resultados, SegundaVuelta } from "../src/lib/tipos.ts";
 
 type ParticipanteScraper = {
   codigo: string;
@@ -35,6 +36,13 @@ type ReporteScraper = {
       distritos: { nombre: string; alcalde_distrital: RankingScraper }[];
     }[];
   }[];
+};
+
+type ReporteSegundaVueltaScraper = {
+  proceso: string;
+  fuente: string;
+  generado_en: string;
+  regiones: { nombre: string; actas_contabilizadas: number; gobernador: RankingScraper }[];
 };
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -114,6 +122,26 @@ function resultado(ranking: RankingScraper, ambito: string): Resultado | null {
   return segundo ? { a: candidato(primero), b: candidato(segundo) } : { a: candidato(primero) };
 }
 
+function segundaVuelta(region: ReporteSegundaVueltaScraper["regiones"][number]): SegundaVuelta | null {
+  const [primero, segundo] = [region.gobernador["1"], region.gobernador["2"]];
+  if (!primero || !segundo) {
+    console.warn(`Segunda vuelta de ${region.nombre} sin los dos finalistas; se omite.`);
+    return null;
+  }
+  return {
+    a: candidato(primero),
+    b: candidato(segundo),
+    actas: region.actas_contabilizadas.toFixed(1),
+    completo: region.actas_contabilizadas >= 100,
+  };
+}
+
+/** La segunda vuelta es opcional: antes de la elección no hay archivo. */
+function leerSegundaVuelta(): ReporteSegundaVueltaScraper | null {
+  const ruta = join(ORIGEN, "resultados-2da-vuelta.json");
+  return existsSync(ruta) ? JSON.parse(readFileSync(ruta, "utf-8")) : null;
+}
+
 function copiarLogo(codigo: string): void {
   const destino = join(DESTINO_LOGOS, `${codigo}.png`);
   const limpio = join(LOGOS_LIMPIOS, `${codigo}.png`);
@@ -152,7 +180,19 @@ function main(): void {
     }
   }
 
-  const meta: Meta = { proceso: reporte.proceso, generadoEn: reporte.generado_en, fuente: reporte.fuente };
+  const reporte2 = leerSegundaVuelta();
+  for (const region of reporte2?.regiones ?? []) {
+    const clave = `REG|${aTitulo(region.nombre)}`;
+    const vuelta2 = segundaVuelta(region);
+    if (!resultados[clave]) throw new Error(`La segunda vuelta trae ${clave}, que no está en la primera vuelta.`);
+    if (!vuelta2) continue;
+    resultados[clave] = { ...resultados[clave], vuelta2 };
+    Object.values(region.gobernador).forEach((p) => codigos.add(p.codigo));
+  }
+
+  // La fecha de los datos es la del corte más reciente: con la segunda vuelta, el de la segunda vuelta.
+  const ultimo = reporte2 ?? reporte;
+  const meta: Meta = { proceso: ultimo.proceso, generadoEn: ultimo.generado_en, fuente: ultimo.fuente };
 
   mkdirSync(DESTINO_DATOS, { recursive: true });
   writeFileSync(join(DESTINO_DATOS, "resultados.json"), JSON.stringify(resultados));
@@ -161,8 +201,9 @@ function main(): void {
   codigos.forEach(copiarLogo);
 
   const conFoto = Object.values(resultados).flatMap((r) => [r.a, r.b]).filter((c) => c?.photo).length;
+  const conVuelta2 = Object.values(resultados).filter((r) => r.vuelta2).length;
   console.log(
-    `${Object.keys(resultados).length} resultados, ${codigos.size} logos y ${conFoto} candidatos con foto sincronizados.`,
+    `${Object.keys(resultados).length} resultados (${conVuelta2} con segunda vuelta), ${codigos.size} logos y ${conFoto} candidatos con foto sincronizados.`,
   );
 }
 
