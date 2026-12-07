@@ -4,6 +4,15 @@ Los cambios importantes de cada versión de la página. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen
 [versionado semántico](https://semver.org/lang/es/). La versión está en `frontend/package.json`.
 
+## 1.1.1 - 2026-12-07
+
+### Corregido
+
+- En celular, el sello «Va adelante» ya no se aprieta en dos líneas ni cruza la línea entre los
+  finalistas: si no cabe junto a la foto, va debajo.
+- En celular, el porcentaje de la primera vuelta se parte entre la etiqueta y el número, en una
+  caja de esquinas suaves.
+
 ## 1.1.0 - 2026-12-07
 
 Resultados de la segunda elección regional (6 de diciembre) en las 15 regiones donde nadie llegó
