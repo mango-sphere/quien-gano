@@ -16,7 +16,7 @@ menú del celular) y el enlace muestra en la vista previa al ganador, con su fot
 
 ![Portada: «¿Quién ganó?», buscador de lugares y quién lidera en las regiones](image/README/portada-2026-11.webp)
 
-![Tarjetas de resultados: buscador, filtros y ganadores o segunda vuelta con foto y logo del partido](image/README/tarjetas-2026-11.webp)
+![Tarjetas de resultados de la segunda vuelta: los finalistas en el orden de la primera vuelta, el sello «Va adelante» y el porcentaje de la primera vuelta para comparar](image/README/tarjetas-2026-12.webp)
 
 ## Cómo está armado
 
