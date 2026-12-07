@@ -103,7 +103,8 @@ Los tipos están en `src/lib/tipos.ts`.
   los dos primeros van a segunda vuelta (`src/lib/reglas.ts`).
 - **Segunda vuelta:** con resultados, la tarjeta muestra a los dos finalistas y el % de actas
   contabilizadas. Quien va primero lleva el sello «Va adelante»; con todas las actas contabilizadas,
-  el sello y la etiqueta pasan a «Ganador».
+  el sello y la etiqueta pasan a «Ganador». Bajo cada finalista va su % de la primera vuelta, para
+  comparar.
 - **Alcaldías provinciales y distritales:** siempre hay ganador (mayoría simple).
 - Los distritos capitales no aparecen en la lista de distritos: no eligen alcalde distrital, los
   gobierna el alcalde provincial.
