@@ -179,7 +179,11 @@ function Finalista({ candidato, lado, sello, pctPrimera }: PropsFinalista) {
       <span className={styles.nombreFinalista}>{candidato.name}</span>
       {candidato.reason && <span className={styles.motivo}>{candidato.reason}</span>}
       <span className={styles.partidoFinalista}>{candidato.party}</span>
-      {pctPrimera && <span className={styles.primeraVuelta}>1.ª vuelta: {pctPrimera} %</span>}
+      {pctPrimera && (
+        <span className={styles.primeraVuelta}>
+          <span>1.ª vuelta:</span> <span>{pctPrimera} %</span>
+        </span>
+      )}
     </div>
   );
 }
