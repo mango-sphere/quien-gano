@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, type MouseEvent } from "react";
 
+import { finalistasEnOrden } from "@/lib/reglas";
 import type { Candidato, Resultado, SegundaVuelta } from "@/lib/tipos";
 import type { Fila } from "@/lib/vista";
 
@@ -65,7 +66,7 @@ export function BoletaResultado(props: Props) {
         </header>
 
         {resultado.vuelta2 ? (
-          <ResultadoSegundaVuelta vuelta2={resultado.vuelta2} primeraVuelta={resultado} />
+          <ResultadoSegundaVuelta vuelta2={resultado.vuelta2} resultado={resultado} />
         ) : segundaVuelta && resultado.b ? (
           <SegundaVuelta a={resultado.a} b={resultado.b} />
         ) : (
@@ -131,22 +132,23 @@ function SegundaVuelta({ a, b }: { a: Candidato; b: Candidato }) {
   );
 }
 
-/** Porcentaje del candidato en la primera vuelta, para comparar; los finalistas son sus dos primeros. */
-function pctPrimeraVuelta(candidato: Candidato, primeraVuelta: Resultado): string | undefined {
-  return [primeraVuelta.a, primeraVuelta.b].find((c) => c?.party === candidato.party)?.pct;
-}
+const LADOS = ["izquierda", "derecha"] as const;
 
-function ResultadoSegundaVuelta({ vuelta2, primeraVuelta }: { vuelta2: SegundaVuelta; primeraVuelta: Resultado }) {
+/** Los finalistas en el orden de la primera vuelta; el sello va con quien va primero en la segunda. */
+function ResultadoSegundaVuelta({ vuelta2, resultado }: { vuelta2: SegundaVuelta; resultado: Resultado }) {
+  const sello = vuelta2.completo ? "Ganador" : "Va adelante";
   return (
     <>
       <div className={styles.dosColumnas}>
-        <Finalista
-          candidato={vuelta2.a}
-          lado="izquierda"
-          sello={vuelta2.completo ? "Ganador" : "Va adelante"}
-          pctPrimera={pctPrimeraVuelta(vuelta2.a, primeraVuelta)}
-        />
-        <Finalista candidato={vuelta2.b} lado="derecha" pctPrimera={pctPrimeraVuelta(vuelta2.b, primeraVuelta)} />
+        {finalistasEnOrden(resultado).map(({ candidato, pctPrimera, adelante }, i) => (
+          <Finalista
+            key={candidato.party}
+            candidato={candidato}
+            lado={LADOS[i]}
+            sello={adelante ? sello : undefined}
+            pctPrimera={pctPrimera}
+          />
+        ))}
       </div>
       <p className={styles.nota}>
         {vuelta2.completo

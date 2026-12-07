@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import type { ReactNode } from "react";
 
+import { finalistasEnOrden } from "@/lib/reglas";
 import { sigla } from "@/lib/texto";
 import type { Candidato } from "@/lib/tipos";
 import type { Fila } from "@/lib/vista";
@@ -105,12 +106,20 @@ type Lugar = {
   fila: Fila | undefined;
 };
 
-/** Los candidatos que muestra la imagen: los finalistas de la segunda vuelta si ya la hubo. */
-function candidatosDe(fila: Fila | undefined): Candidato[] {
+type CandidatoImagen = { candidato: Candidato; sello?: string };
+
+/**
+ * Los candidatos que muestra la imagen. Con segunda vuelta, los finalistas en el orden de la primera,
+ * y el sello con quien va primero en la segunda, igual que en la tarjeta de la página.
+ */
+function candidatosDe(fila: Fila | undefined): CandidatoImagen[] {
   if (!fila) return [];
   const { a, b, vuelta2 } = fila.resultado;
-  if (vuelta2) return [vuelta2.a, vuelta2.b];
-  return fila.segundaVuelta && b ? [a, b] : [a];
+  if (vuelta2) {
+    const sello = vuelta2.completo ? "GANADOR" : "VA ADELANTE";
+    return finalistasEnOrden(fila.resultado).map((f) => ({ candidato: f.candidato, sello: f.adelante ? sello : undefined }));
+  }
+  return (fila.segundaVuelta && b ? [a, b] : [a]).map((candidato) => ({ candidato }));
 }
 
 /** Etiqueta del estado del lugar, igual que en la tarjeta de la página. */
@@ -131,7 +140,14 @@ function EtiquetaEstado({ fila }: { fila: Fila }) {
 /** Imagen de una región o provincia: su ganador, o los dos que van (o fueron) a segunda vuelta. */
 export async function imagenLugar({ titulo, cargo, fila }: Lugar) {
   const candidatos = candidatosDe(fila);
-  const tarjetas = await Promise.all(candidatos.map(async (c) => ({ c, foto: await imagenPublica(c.photo), logo: await imagenPublica(c.logo) })));
+  const tarjetas = await Promise.all(
+    candidatos.map(async ({ candidato: c, sello }) => ({
+      c,
+      sello,
+      foto: await imagenPublica(c.photo),
+      logo: await imagenPublica(c.logo),
+    })),
+  );
   const compacta = tarjetas.length > 1;
 
   return dibujar(
@@ -145,14 +161,14 @@ export async function imagenLugar({ titulo, cargo, fila }: Lugar) {
       </div>
       {tarjetas.length > 0 ? (
         <div style={{ display: "flex", gap: 24 }}>
-          {tarjetas.map(({ c, foto, logo }, i) => (
+          {tarjetas.map(({ c, sello, foto, logo }) => (
             <TarjetaCandidato
               key={c.name + c.party}
               candidato={c}
               foto={foto}
               logo={logo}
               compacta={compacta}
-              sello={i === 0 ? selloDe(fila) : undefined}
+              sello={sello}
             />
           ))}
         </div>
@@ -179,13 +195,6 @@ function Etiqueta({ fondo, color, children }: { fondo: string; color: string; ch
       {children}
     </span>
   );
-}
-
-/** Sello para quien va primero en la segunda vuelta, igual que en la tarjeta de la página. */
-function selloDe(fila: Fila | undefined): string | undefined {
-  const vuelta2 = fila?.resultado.vuelta2;
-  if (!vuelta2) return undefined;
-  return vuelta2.completo ? "GANADOR" : "VA ADELANTE";
 }
 
 type PropsTarjeta = { candidato: Candidato; foto?: string; logo?: string; compacta: boolean; sello?: string };

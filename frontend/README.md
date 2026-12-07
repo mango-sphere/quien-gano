@@ -101,8 +101,8 @@ Los tipos están en `src/lib/tipos.ts`.
 
 - **Gobierno regional:** gana quien obtiene **30 % o más de los votos válidos**; si nadie llega,
   los dos primeros van a segunda vuelta (`src/lib/reglas.ts`).
-- **Segunda vuelta:** con resultados, la tarjeta muestra a los dos finalistas y el % de actas
-  contabilizadas. Quien va primero lleva el sello «Va adelante»; con todas las actas contabilizadas,
+- **Segunda vuelta:** con resultados, la tarjeta muestra a los dos finalistas, en el orden de la
+  primera vuelta, y el % de actas contabilizadas. Quien va primero lleva el sello «Va adelante»; con todas las actas contabilizadas,
   el sello y la etiqueta pasan a «Ganador». Bajo cada finalista va su % de la primera vuelta, para
   comparar.
 - **Alcaldías provinciales y distritales:** siempre hay ganador (mayoría simple).
