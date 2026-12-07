@@ -31,6 +31,21 @@ resuélvelo a mano (hay 3 minutos); después el script sigue solo. Una corrida c
 ~2 100 consultas a la ONPE (4 en paralelo) y ~1 000 al JNE (unos 8 minutos), y la primera vez
 descarga ~2 000 fotos. Al final indica cuánto se demoró y qué quedó pendiente.
 
+### Segunda vuelta regional
+
+```bash
+uv run src/main_2da_vuelta.py
+```
+
+Descarga el ranking de gobernador y el avance del conteo (% de actas contabilizadas) de las regiones
+que fueron a segunda vuelta (proceso SER2026 de la ONPE). Son 2 consultas por región, unos segundos.
+Se puede repetir las veces que haga falta mientras la ONPE sigue contando.
+
+En la segunda vuelta la ONPE no trae el nombre ni el DNI del candidato: se completan desde
+`completo-1ra-vuelta.json` por código de organización, así que **hay que haber corrido antes
+`main.py`**. Si una organización no aparece en la primera vuelta, queda sin candidato y se anota en
+`fallidos`.
+
 Otros comandos, que trabajan sobre lo ya descargado (no vuelven a consultar la ONPE):
 
 | Comando | Qué hace |
@@ -60,6 +75,7 @@ En `../data/2026-erm/` (la carpeta `data/` no se sube a git):
 | `completo-1ra-vuelta.json` | Todos los participantes de cada ámbito, encadenados región → provincias → distritos. |
 | `resumen-1ra-vuelta.json` | Lo mismo, recortado: 2 primeros de gobernador, 1º de cada alcaldía. Es lo que usa el frontend. |
 | `completo-1ra-vuelta.csv`, `resumen-1ra-vuelta.csv` | Versión plana para análisis: una fila por candidato y ámbito. |
+| `resultados-2da-vuelta.json`, `.csv` | Segunda vuelta regional: los dos finalistas de cada región, con `actas_contabilizadas` (0–100) y `fecha_actualizacion` de la ONPE. |
 | `logos/{codigo}.png` | Logo de cada organización política, por código ONPE con 8 dígitos. |
 | `fotos/{dni}.jpg` | Foto de cada candidato. |
 
@@ -116,8 +132,10 @@ a responder 403 o el JNE 429, baja la concurrencia.
 | `logos.py`, `fotos.py` | Descarga de logos (ONPE) y fotos (JNE); solo lo que falta en disco. |
 | `storage.py`, `analisis.py` | Lectura y escritura de JSON y CSV. |
 | `actualizar_jne.py` | Script para completar el JNE sobre un reporte ya guardado. |
+| `main_2da_vuelta.py`, `segunda_vuelta.py` | Segunda vuelta regional: entrada y armado de cada región (ranking, avance y candidatos de la primera vuelta). |
 
-## Próximas vueltas
+## Vueltas
 
-Las salidas llevan el sufijo `config.VUELTA` (`"1ra-vuelta"`). Para la segunda vuelta regional hay
-que revisar en la API de la ONPE el nuevo id de elección y ajustar qué etapas se recorren.
+Las salidas llevan el sufijo `config.VUELTA` (`"1ra-vuelta"`) o `config.VUELTA_2` (`"2da-vuelta"`).
+La segunda vuelta es un proceso aparte en la ONPE (SER2026), pero usa el mismo id de elección
+regional (`1`) y los mismos endpoints; el avance sale de `resumen-general/totales`.

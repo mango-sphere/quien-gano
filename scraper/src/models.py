@@ -114,3 +114,29 @@ class ReporteProceso:
     generado_en: str
     regiones: list[Region] = field(default_factory=list)
     fallidos: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class RegionSegundaVuelta:
+    """Una región en la segunda elección regional: solo gobernador, entre los dos primeros.
+
+    ``actas_contabilizadas`` (0–100) dice cuánto del conteo de la ONPE refleja el ranking;
+    mientras no llegue a 100, el primero solo va ganando.
+    """
+
+    ubigeo: str
+    nombre: str
+    actas_contabilizadas: float
+    fecha_actualizacion: str
+    gobernador: Ranking
+
+
+@dataclass(frozen=True)
+class ReporteSegundaVuelta:
+    """Resultados de la segunda elección regional, listos para guardarse como JSON."""
+
+    proceso: str
+    fuente: str
+    generado_en: str
+    regiones: list[RegionSegundaVuelta] = field(default_factory=list)
+    fallidos: list[str] = field(default_factory=list)
