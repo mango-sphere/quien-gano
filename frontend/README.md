@@ -61,7 +61,9 @@ public/fotos/{hash}.jpg    fotos de los candidatos que aparecen
 3. Revisa la página y haz commit de los cambios en `src/data/`, `public/logos/` y `public/fotos/`.
 
 El script lee `../data/2026-erm/resumen-1ra-vuelta.json`, que trae los 2 primeros de gobernador y
-el 1º de cada alcaldía, que es justo lo que muestra la página.
+el 1º de cada alcaldía, que es justo lo que muestra la página. Si existe
+`resultados-2da-vuelta.json`, agrega la segunda vuelta a esas regiones y la fecha de los datos pasa
+a ser la de ese corte.
 
 - **Nombres:** pasa los nombres a formato título (`"MADRE DE DIOS"` → `"Madre de Dios"`).
 - **Motivo sin candidato:** traduce el estado del JNE de las listas sin candidato a un texto ("Renunció a la candidatura"…).
@@ -78,7 +80,9 @@ el 1º de cada alcaldía, que es justo lo que muestra la página.
 | `<Región>\|<Provincia>` | Alcaldía provincial |
 | `<Región>\|<Provincia>\|<Distrito>` | Alcaldía distrital |
 
-Cada resultado es `{ a, b? }` (primero y segundo), y cada candidato:
+Cada resultado es `{ a, b?, vuelta2? }` (primero y segundo de la primera vuelta y, en las regiones
+que fueron a segunda vuelta, `{ a, b, actas, completo }`: los finalistas con el que va primero en `a`,
+el % de actas contabilizadas y si ya están todas). Cada candidato:
 
 ```ts
 {
@@ -97,6 +101,9 @@ Los tipos están en `src/lib/tipos.ts`.
 
 - **Gobierno regional:** gana quien obtiene **30 % o más de los votos válidos**; si nadie llega,
   los dos primeros van a segunda vuelta (`src/lib/reglas.ts`).
+- **Segunda vuelta:** con resultados, la tarjeta muestra a los dos finalistas y el % de actas
+  contabilizadas. Quien va primero lleva el sello «Va adelante»; con todas las actas contabilizadas,
+  el sello y la etiqueta pasan a «Ganador».
 - **Alcaldías provinciales y distritales:** siempre hay ganador (mayoría simple).
 - Los distritos capitales no aparecen en la lista de distritos: no eligen alcalde distrital, los
   gobierna el alcalde provincial.

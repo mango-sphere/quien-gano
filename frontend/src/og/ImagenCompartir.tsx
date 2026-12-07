@@ -105,9 +105,32 @@ type Lugar = {
   fila: Fila | undefined;
 };
 
-/** Imagen de una región o provincia: su ganador, o los dos que van a segunda vuelta. */
+/** Los candidatos que muestra la imagen: los finalistas de la segunda vuelta si ya la hubo. */
+function candidatosDe(fila: Fila | undefined): Candidato[] {
+  if (!fila) return [];
+  const { a, b, vuelta2 } = fila.resultado;
+  if (vuelta2) return [vuelta2.a, vuelta2.b];
+  return fila.segundaVuelta && b ? [a, b] : [a];
+}
+
+/** Etiqueta del estado del lugar, igual que en la tarjeta de la página. */
+function EtiquetaEstado({ fila }: { fila: Fila }) {
+  const { vuelta2 } = fila.resultado;
+  const ganador = vuelta2 ? vuelta2.completo : !fila.segundaVuelta;
+  return ganador ? (
+    <Etiqueta fondo={COLOR.ganadorFondo} color={COLOR.ganadorTexto}>
+      GANADOR
+    </Etiqueta>
+  ) : (
+    <Etiqueta fondo={COLOR.vueltaFondo} color={COLOR.vueltaTexto}>
+      SEGUNDA VUELTA
+    </Etiqueta>
+  );
+}
+
+/** Imagen de una región o provincia: su ganador, o los dos que van (o fueron) a segunda vuelta. */
 export async function imagenLugar({ titulo, cargo, fila }: Lugar) {
-  const candidatos = fila ? (fila.segundaVuelta && fila.resultado.b ? [fila.resultado.a, fila.resultado.b] : [fila.resultado.a]) : [];
+  const candidatos = candidatosDe(fila);
   const tarjetas = await Promise.all(candidatos.map(async (c) => ({ c, foto: await imagenPublica(c.photo), logo: await imagenPublica(c.logo) })));
   const compacta = tarjetas.length > 1;
 
@@ -118,21 +141,19 @@ export async function imagenLugar({ titulo, cargo, fila }: Lugar) {
           <span style={{ color: COLOR.celeste, fontSize: 24, fontWeight: 500 }}>{cargo}</span>
           <span style={{ fontSize: titulo.length > 22 ? 52 : 68, fontWeight: 800, lineHeight: 1.1 }}>{titulo}</span>
         </div>
-        {fila &&
-          (fila.segundaVuelta ? (
-            <Etiqueta fondo={COLOR.vueltaFondo} color={COLOR.vueltaTexto}>
-              SEGUNDA VUELTA
-            </Etiqueta>
-          ) : (
-            <Etiqueta fondo={COLOR.ganadorFondo} color={COLOR.ganadorTexto}>
-              GANADOR
-            </Etiqueta>
-          ))}
+        {fila && <EtiquetaEstado fila={fila} />}
       </div>
       {tarjetas.length > 0 ? (
         <div style={{ display: "flex", gap: 24 }}>
-          {tarjetas.map(({ c, foto, logo }) => (
-            <TarjetaCandidato key={c.name + c.party} candidato={c} foto={foto} logo={logo} compacta={compacta} />
+          {tarjetas.map(({ c, foto, logo }, i) => (
+            <TarjetaCandidato
+              key={c.name + c.party}
+              candidato={c}
+              foto={foto}
+              logo={logo}
+              compacta={compacta}
+              sello={i === 0 ? selloDe(fila) : undefined}
+            />
           ))}
         </div>
       ) : (
@@ -160,9 +181,16 @@ function Etiqueta({ fondo, color, children }: { fondo: string; color: string; ch
   );
 }
 
-type PropsTarjeta = { candidato: Candidato; foto?: string; logo?: string; compacta: boolean };
+/** Sello para quien va primero en la segunda vuelta, igual que en la tarjeta de la página. */
+function selloDe(fila: Fila | undefined): string | undefined {
+  const vuelta2 = fila?.resultado.vuelta2;
+  if (!vuelta2) return undefined;
+  return vuelta2.completo ? "GANADOR" : "VA ADELANTE";
+}
 
-function TarjetaCandidato({ candidato, foto, logo, compacta }: PropsTarjeta) {
+type PropsTarjeta = { candidato: Candidato; foto?: string; logo?: string; compacta: boolean; sello?: string };
+
+function TarjetaCandidato({ candidato, foto, logo, compacta, sello }: PropsTarjeta) {
   const anchoFoto = compacta ? 110 : 130;
   const altoFoto = anchoFoto * 1.25;
   const ladoLogo = compacta ? 50 : 58;
@@ -176,7 +204,8 @@ function TarjetaCandidato({ candidato, foto, logo, compacta }: PropsTarjeta) {
         gap: 28,
         padding: "22px 28px",
         borderRadius: 22,
-        background: "#fff",
+        background: sello ? COLOR.ganadorFondo : "#fff",
+        border: sello ? `4px solid ${COLOR.ganadorTexto}` : "4px solid transparent",
         color: COLOR.marino,
       }}
     >
@@ -217,6 +246,24 @@ function TarjetaCandidato({ candidato, foto, logo, compacta }: PropsTarjeta) {
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 4 }}>
+        {sello && (
+          <span
+            style={{
+              alignSelf: "flex-start",
+              marginBottom: 6,
+              padding: "2px 10px",
+              border: `3px solid ${COLOR.ganadorTexto}`,
+              borderRadius: 8,
+              color: COLOR.ganadorTexto,
+              fontSize: 18,
+              fontWeight: 800,
+              letterSpacing: 1,
+              transform: "rotate(-4deg)",
+            }}
+          >
+            {sello}
+          </span>
+        )}
         <span style={{ fontFamily: "Space Mono", fontSize: compacta ? 48 : 64, fontWeight: 700, lineHeight: 1 }}>
           {`${candidato.pct}%`}
         </span>

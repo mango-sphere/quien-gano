@@ -205,6 +205,34 @@
   text-align: right;
 }
 
+.finalistaLider {
+  background: color-mix(in srgb, var(--ganador-fondo) 40%, var(--superficie));
+}
+
+.finalistaLider .pctFinalista {
+  color: var(--ganador-texto);
+}
+
+.retratoConSello {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Sello de goma: borde doble, levemente girado, para que se note a primera vista quién va primero. */
+.sello {
+  padding: 4px 8px;
+  border: 3px double var(--ganador-texto);
+  border-radius: 6px;
+  color: var(--ganador-texto);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+}
+
 .pctFinalista {
   font-family: var(--fuente-mono), monospace;
   font-weight: 700;
