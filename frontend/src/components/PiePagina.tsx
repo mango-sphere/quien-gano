@@ -4,7 +4,6 @@ import styles from "./PiePagina.module.css";
 
 const URL_REPOSITORIO = "https://github.com/mango-sphere/quien-gano";
 const URL_AUTORA = "https://github.com/mardecode";
-const URL_CAMBIOS = `${URL_REPOSITORIO}/blob/main/CHANGELOG.md`;
 const URL_LINKEDIN = "https://www.linkedin.com/in/mardecode/";
 const URL_ONPE = "https://resultadoelectoral.onpe.gob.pe";
 const URL_JNE = "https://votoinformado.jne.gob.pe";
@@ -34,11 +33,7 @@ export function PiePagina() {
             Nacional de Elecciones. Contamos las visitas con Cloudflare Web
             Analytics, sin cookies.
           </p>
-          <p className={styles.version}>
-            <a href={URL_CAMBIOS} target="_blank" rel="noopener noreferrer">
-              Versión {version}
-            </a>
-          </p>
+          <p className={styles.version}>Versión {version}</p>
         </div>
         <div className={styles.enlaces}>
           <a

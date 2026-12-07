@@ -48,17 +48,9 @@
 }
 
 .version {
+  color: var(--celeste);
   font-family: var(--fuente-mono), monospace;
   font-size: 12px;
-}
-
-.version a {
-  color: var(--celeste);
-  text-underline-offset: 3px;
-}
-
-.version a:hover {
-  color: #fff;
 }
 
 .enlaces {
