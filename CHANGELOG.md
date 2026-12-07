@@ -17,7 +17,8 @@ al 30 %.
 - En esas regiones la tarjeta muestra a los dos finalistas con su porcentaje en segunda vuelta y el
   % de actas contabilizadas. Quien va primero lleva el sello «Va adelante», que pasa a «Ganador»
   cuando la ONPE contabiliza todas las actas.
-- La versión de la página en el pie, con enlace a este registro de cambios.
+- Bajo cada finalista, su porcentaje en la primera vuelta, para comparar.
+- La versión de la página en el pie.
 
 ### Cambiado
 

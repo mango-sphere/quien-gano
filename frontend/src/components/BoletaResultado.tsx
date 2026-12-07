@@ -65,7 +65,7 @@ export function BoletaResultado(props: Props) {
         </header>
 
         {resultado.vuelta2 ? (
-          <ResultadoSegundaVuelta vuelta2={resultado.vuelta2} />
+          <ResultadoSegundaVuelta vuelta2={resultado.vuelta2} primeraVuelta={resultado} />
         ) : segundaVuelta && resultado.b ? (
           <SegundaVuelta a={resultado.a} b={resultado.b} />
         ) : (
@@ -131,12 +131,22 @@ function SegundaVuelta({ a, b }: { a: Candidato; b: Candidato }) {
   );
 }
 
-function ResultadoSegundaVuelta({ vuelta2 }: { vuelta2: SegundaVuelta }) {
+/** Porcentaje del candidato en la primera vuelta, para comparar; los finalistas son sus dos primeros. */
+function pctPrimeraVuelta(candidato: Candidato, primeraVuelta: Resultado): string | undefined {
+  return [primeraVuelta.a, primeraVuelta.b].find((c) => c?.party === candidato.party)?.pct;
+}
+
+function ResultadoSegundaVuelta({ vuelta2, primeraVuelta }: { vuelta2: SegundaVuelta; primeraVuelta: Resultado }) {
   return (
     <>
       <div className={styles.dosColumnas}>
-        <Finalista candidato={vuelta2.a} lado="izquierda" sello={vuelta2.completo ? "Ganador" : "Va adelante"} />
-        <Finalista candidato={vuelta2.b} lado="derecha" />
+        <Finalista
+          candidato={vuelta2.a}
+          lado="izquierda"
+          sello={vuelta2.completo ? "Ganador" : "Va adelante"}
+          pctPrimera={pctPrimeraVuelta(vuelta2.a, primeraVuelta)}
+        />
+        <Finalista candidato={vuelta2.b} lado="derecha" pctPrimera={pctPrimeraVuelta(vuelta2.b, primeraVuelta)} />
       </div>
       <p className={styles.nota}>
         {vuelta2.completo
@@ -152,9 +162,11 @@ type PropsFinalista = {
   lado: "izquierda" | "derecha";
   /** Solo para quien va primero en la segunda vuelta: "Va adelante" o, con todo contado, "Ganador". */
   sello?: string;
+  /** En la segunda vuelta, su porcentaje en la primera, como punto de comparación. */
+  pctPrimera?: string;
 };
 
-function Finalista({ candidato, lado, sello }: PropsFinalista) {
+function Finalista({ candidato, lado, sello, pctPrimera }: PropsFinalista) {
   return (
     <div className={[styles.finalista, styles[lado], sello && styles.finalistaLider].filter(Boolean).join(" ")}>
       <div className={styles.retratoConSello}>
@@ -165,6 +177,7 @@ function Finalista({ candidato, lado, sello }: PropsFinalista) {
       <span className={styles.nombreFinalista}>{candidato.name}</span>
       {candidato.reason && <span className={styles.motivo}>{candidato.reason}</span>}
       <span className={styles.partidoFinalista}>{candidato.party}</span>
+      {pctPrimera && <span className={styles.primeraVuelta}>1.ª vuelta: {pctPrimera} %</span>}
     </div>
   );
 }

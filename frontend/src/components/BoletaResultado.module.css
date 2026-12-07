@@ -251,6 +251,16 @@
   color: var(--texto-3);
 }
 
+.primeraVuelta {
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--superficie-suave);
+  color: var(--texto-3);
+  font-family: var(--fuente-mono), monospace;
+  font-size: 11px;
+}
+
 .nota {
   padding: 8px 16px 12px;
   border-top: 1px solid var(--borde-suave);
