@@ -4,6 +4,14 @@ Los cambios importantes de cada versión de la página. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen
 [versionado semántico](https://semver.org/lang/es/). La versión está en `frontend/package.json`.
 
+## 1.1.2 - 2026-12-08
+
+### Cambiado
+
+- Datos de la segunda vuelta al corte de la ONPE del 8 de diciembre. En Loreto ahora va adelante
+  Fernando Meléndez Celis (Alianza para el Progreso), con el 93.6 % de actas contabilizadas; en las
+  demás regiones sigue adelante el mismo candidato, casi todas por encima del 99 % de actas.
+
 ## 1.1.1 - 2026-12-07
 
 ### Corregido
