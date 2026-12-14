@@ -4,6 +4,15 @@ Los cambios importantes de cada versión de la página. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen
 [versionado semántico](https://semver.org/lang/es/). La versión está en `frontend/package.json`.
 
+## 1.2.0 - 2026-12-14
+
+### Cambiado
+
+- Datos de la segunda vuelta al corte de la ONPE del 14 de diciembre. Once regiones llegaron al
+  100 % de actas contabilizadas y ya muestran a su ganador: Amazonas, Áncash, Arequipa, Cajamarca,
+  Junín, La Libertad, Lambayeque, Moquegua, Pasco, Tacna y Tumbes. En Lima, Loreto, Piura y Puno
+  sigue adelante el mismo candidato, con más del 98 % de actas. Ninguna región cambia de líder.
+
 ## 1.1.3 - 2026-12-10
 
 ### Cambiado
