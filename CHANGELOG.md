@@ -4,6 +4,20 @@ Los cambios importantes de cada versión de la página. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen
 [versionado semántico](https://semver.org/lang/es/). La versión está en `frontend/package.json`.
 
+## 1.3.0 - 2026-12-23
+
+### Cambiado
+
+- Resultados finales de la segunda vuelta, al corte de la ONPE del 17 de diciembre: las 15 regiones
+  llegaron al 100 % de actas contabilizadas. Lima, Loreto, Piura y Puno ya muestran a su ganador;
+  ninguna región cambia de líder respecto del corte del 14 de diciembre.
+
+### Agregado
+
+- Consulta manual de la segunda vuelta para cuando la ONPE no deja entrar al navegador del scraper
+  (desde diciembre está detrás de Cloudflare): un fragmento para la consola del navegador guarda las
+  respuestas y `aplicar_consulta_manual.py` las carga en los datos.
+
 ## 1.2.0 - 2026-12-14
 
 ### Cambiado
