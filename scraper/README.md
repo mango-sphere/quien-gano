@@ -46,6 +46,25 @@ En la segunda vuelta la ONPE no trae el nombre ni el DNI del candidato: se compl
 `main.py`**. Si una organización no aparece en la primera vuelta, queda sin candidato y se anota en
 `fallidos`.
 
+#### Si la ONPE no deja entrar al navegador del scraper
+
+Desde diciembre de 2026 la ONPE está detrás de Cloudflare, que bloquea al navegador que controla
+Playwright (sale una página `proximamente` sin textos y luego 403). No se evade: las consultas las
+hace una persona desde su navegador normal y el scraper solo lee lo que se guardó.
+
+1. Entra a <https://resultadoelectoral.onpe.gob.pe/main/alcance-electoral> y espera a que cargue.
+2. Edita `UBIGEOS` en [`consola/consulta-2da-vuelta.js`](consola/consulta-2da-vuelta.js) con las
+   regiones que quieras actualizar, pega el archivo en la consola del navegador (F12) y presiona Enter.
+   Se descarga `consulta-manual-2da-vuelta.json`.
+3. Muévelo a `data/2026-erm/` y aplícalo:
+
+   ```bash
+   uv run src/aplicar_consulta_manual.py
+   ```
+
+Se reemplazan solo las regiones del archivo; las demás quedan como estaban en
+`resultados-2da-vuelta.json`.
+
 Otros comandos, que trabajan sobre lo ya descargado (no vuelven a consultar la ONPE):
 
 | Comando | Qué hace |
@@ -133,6 +152,7 @@ a responder 403 o el JNE 429, baja la concurrencia.
 | `storage.py`, `analisis.py` | Lectura y escritura de JSON y CSV. |
 | `actualizar_jne.py` | Script para completar el JNE sobre un reporte ya guardado. |
 | `main_2da_vuelta.py`, `segunda_vuelta.py` | Segunda vuelta regional: entrada y armado de cada región (ranking, avance y candidatos de la primera vuelta). |
+| `aplicar_consulta_manual.py` | Segunda vuelta desde las respuestas guardadas en el navegador con `consola/consulta-2da-vuelta.js`. |
 
 ## Vueltas
 

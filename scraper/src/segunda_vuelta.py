@@ -76,28 +76,41 @@ def construir_regiones(
 
     resultado: list[RegionSegundaVuelta] = []
     for region, resp_ranking, resp_totales in zip(regiones, respuestas[0::2], respuestas[1::2], strict=True):
-        descripcion = f"gobernador 2da vuelta {region['nombre']} ({region['ubigeo']})"
-        error = next((r for r in (resp_ranking, resp_totales) if isinstance(r, OnpeApiError)), None)
-        if error is not None:
-            fallidos.append(f"{descripcion}: {error}")
-            logger.warning("Falló {}: {}", descripcion, error)
-            continue
-
-        totales: dict[str, Any] = resp_totales
-        gobernador = completar_candidatos(
-            ranking(resp_ranking), gobernador_1ra.get(region["ubigeo"], {}), descripcion, fallidos
-        )
-        resultado.append(
-            RegionSegundaVuelta(
-                ubigeo=region["ubigeo"],
-                nombre=region["nombre"],
-                actas_contabilizadas=totales["actasContabilizadas"],
-                fecha_actualizacion=totales["fechaActualizacion"],
-                gobernador=gobernador,
-            )
-        )
-        _log_region(resultado[-1])
+        armada = armar_region(region, resp_ranking, resp_totales, gobernador_1ra.get(region["ubigeo"], {}), fallidos)
+        if armada is not None:
+            resultado.append(armada)
     return resultado
+
+
+def armar_region(
+    region: Ubigeo,
+    resp_ranking: Any | OnpeApiError,
+    resp_totales: Any | OnpeApiError,
+    gobernador_1ra: Ranking,
+    fallidos: list[str],
+) -> RegionSegundaVuelta | None:
+    """Arma una región a partir del ``data`` de sus dos consultas (ranking y avance del conteo).
+
+    Si alguna de las dos es un error, lo anota en ``fallidos`` y devuelve ``None``:
+    sin el avance no se puede decir si el resultado es definitivo.
+    """
+    descripcion = f"gobernador 2da vuelta {region['nombre']} ({region['ubigeo']})"
+    error = next((r for r in (resp_ranking, resp_totales) if isinstance(r, OnpeApiError)), None)
+    if error is not None:
+        fallidos.append(f"{descripcion}: {error}")
+        logger.warning("Falló {}: {}", descripcion, error)
+        return None
+
+    totales: dict[str, Any] = resp_totales
+    armada = RegionSegundaVuelta(
+        ubigeo=region["ubigeo"],
+        nombre=region["nombre"],
+        actas_contabilizadas=totales["actasContabilizadas"],
+        fecha_actualizacion=totales["fechaActualizacion"],
+        gobernador=completar_candidatos(ranking(resp_ranking), gobernador_1ra, descripcion, fallidos),
+    )
+    _log_region(armada)
+    return armada
 
 
 def _log_region(region: RegionSegundaVuelta) -> None:

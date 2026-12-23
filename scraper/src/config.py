@@ -70,6 +70,8 @@ VUELTA = "1ra-vuelta"  # sufijo de los JSON: completo-1ra-vuelta.json
 # Segunda elección regional (SER2026): solo gobernador, en las regiones donde nadie llegó al 30 %.
 # La ONPE la publica como un proceso aparte, pero con el mismo id de elección regional.
 VUELTA_2 = "2da-vuelta"  # data/2026-erm/resultados-2da-vuelta.{json,csv}
+# Respuestas de la ONPE guardadas desde el navegador con consola/consulta-2da-vuelta.js.
+CONSULTA_MANUAL_2DA_VUELTA = PROCESO_DIR / "consulta-manual-2da-vuelta.json"
 
 # Puestos que van al resumen por cada cargo.
 TOP_RESUMEN = {"gobernador": 2, "alcalde_provincial": 1, "alcalde_distrital": 1}
