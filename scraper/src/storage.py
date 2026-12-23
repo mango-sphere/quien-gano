@@ -8,7 +8,16 @@ from typing import Any
 import polars as pl
 
 import config
-from models import Distrito, Participante, Provincia, Ranking, Region, ReporteProceso, ReporteSegundaVuelta
+from models import (
+    Distrito,
+    Participante,
+    Provincia,
+    Ranking,
+    Region,
+    RegionSegundaVuelta,
+    ReporteProceso,
+    ReporteSegundaVuelta,
+)
 
 
 def ruta_salida(variante: str, extension: str = "json", vuelta: str = config.VUELTA) -> Path:
@@ -31,20 +40,22 @@ def guardar_csv(tabla: pl.DataFrame, destino: Path) -> None:
     tabla.write_csv(destino, include_bom=True)
 
 
+def _ranking(raw: dict[str, dict[str, Any]]) -> Ranking:
+    """Ranking guardado en JSON (puestos como texto) de vuelta a ``{puesto: Participante}``."""
+    return {int(puesto): Participante(**p) for puesto, p in raw.items()}
+
+
 def cargar_json(origen: Path) -> ReporteProceso:
     """Lee un reporte guardado con ``guardar_json`` y lo vuelve a armar como dataclasses."""
     datos = json.loads(origen.read_text(encoding="utf-8"))
-
-    def ranking(raw: dict[str, dict[str, Any]]) -> Ranking:
-        return {int(puesto): Participante(**p) for puesto, p in raw.items()}
 
     def provincia(raw: dict[str, Any]) -> Provincia:
         return Provincia(
             ubigeo=raw["ubigeo"],
             nombre=raw["nombre"],
-            alcalde_provincial=ranking(raw["alcalde_provincial"]),
+            alcalde_provincial=_ranking(raw["alcalde_provincial"]),
             distritos=[
-                Distrito(ubigeo=d["ubigeo"], nombre=d["nombre"], alcalde_distrital=ranking(d["alcalde_distrital"]))
+                Distrito(ubigeo=d["ubigeo"], nombre=d["nombre"], alcalde_distrital=_ranking(d["alcalde_distrital"]))
                 for d in raw["distritos"]
             ],
         )
@@ -57,8 +68,29 @@ def cargar_json(origen: Path) -> ReporteProceso:
             Region(
                 ubigeo=r["ubigeo"],
                 nombre=r["nombre"],
-                gobernador=ranking(r["gobernador"]),
+                gobernador=_ranking(r["gobernador"]),
                 provincias=[provincia(p) for p in r["provincias"]],
+            )
+            for r in datos["regiones"]
+        ],
+        fallidos=datos["fallidos"],
+    )
+
+
+def cargar_segunda_vuelta(origen: Path) -> ReporteSegundaVuelta:
+    """Lee el reporte de la segunda vuelta guardado con ``guardar_json``."""
+    datos = json.loads(origen.read_text(encoding="utf-8"))
+    return ReporteSegundaVuelta(
+        proceso=datos["proceso"],
+        fuente=datos["fuente"],
+        generado_en=datos["generado_en"],
+        regiones=[
+            RegionSegundaVuelta(
+                ubigeo=r["ubigeo"],
+                nombre=r["nombre"],
+                actas_contabilizadas=r["actas_contabilizadas"],
+                fecha_actualizacion=r["fecha_actualizacion"],
+                gobernador=_ranking(r["gobernador"]),
             )
             for r in datos["regiones"]
         ],

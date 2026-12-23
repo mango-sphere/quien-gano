@@ -18,6 +18,7 @@ algo de Next.js, lee `frontend/AGENTS.md`: la versión instalada tiene cambios r
 |---|---|---|
 | `scraper/` | `uv run src/main.py` | Scraper completo (abre un navegador; puede pedir resolver un CAPTCHA a mano). |
 | `scraper/` | `uv run src/main_2da_vuelta.py` | Segunda vuelta regional (requiere la primera ya descargada). |
+| `scraper/` | `uv run src/aplicar_consulta_manual.py` | Segunda vuelta desde respuestas guardadas a mano en el navegador (si la ONPE bloquea al scraper). |
 | `scraper/` | `uv run src/actualizar_jne.py` | Completar el motivo del JNE sin volver a consultar la ONPE. |
 | `scraper/` | `uv run ruff check src` y `uv run ruff format src` | Lint y formato. Siempre con `uv run` (Ruff fijado en `uv.lock`). |
 | `frontend/` | `npm run dev` | Desarrollo. |
